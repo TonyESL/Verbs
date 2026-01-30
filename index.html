@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verb Pronunciation Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: #fff;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 10px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        h1 {
+            font-size: 2em;
+            color: #3498db;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            color: #ecf0f1;
+            margin-top: 8px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(52, 152, 219, 0.2);
+            border-radius: 10px;
+            border: 2px solid #3498db;
+        }
+
+        .play-all-btn {
+            background: #3498db;
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .play-all-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+        }
+
+        .play-all-btn:active {
+            transform: translateY(1px);
+        }
+
+        .verbs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 15px;
+        }
+
+        .verb-card {
+            background: rgba(44, 62, 80, 0.9);
+            border-radius: 12px;
+            padding: 18px;
+            border: 2px solid #3498db;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        .verb-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            border-color: #2980b9;
+        }
+
+        .verb-card:active {
+            transform: translateY(1px);
+        }
+
+        .verb-number {
+            background: #3498db;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+            min-width: 36px;
+        }
+
+        .verb-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .english-verb {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pronunciation {
+            font-size: 1.2em;
+            color: #f39c12;
+            font-weight: bold;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .spanish-translation {
+            color: #ecf0f1;
+            font-size: 1.1em;
+            opacity: 0.9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #3498db;
+        }
+
+        .translation-visible {
+            display: block !important;
+        }
+
+        .play-btn,
+        .translate-btn {
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .play-btn {
+            background: #27ae60;
+            color: white;
+            width: 52px;
+            height: 52px;
+        }
+
+        .play-btn:hover {
+            background: #229954;
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .translate-btn {
+            background: #e74c3c;
+            color: white;
+            width: 52px;
+            height: 52px;
+        }
+
+        .translate-btn:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .translate-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .translate-btn.showing {
+            background: #3498db;
+        }
+
+        .translate-btn.showing:hover {
+            background: #2980b9;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 10px;
+            margin-top: 25px;
+            color: #7f8c8d;
+            font-size: 0.85em;
+        }
+
+        /* Tablet Portrait (768px - 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .verbs-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2em;
+            }
+            
+            .subtitle {
+                font-size: 1.1em;
+            }
+            
+            .controls {
+                padding: 15px;
+            }
+            
+            .play-all-btn {
+                max-width: 350px;
+                padding: 15px 30px;
+            }
+        }
+
+        /* Mobile (max-width: 767px) */
+        @media (max-width: 767px) {
+            .verbs-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .subtitle {
+                font-size: 0.95em;
+            }
+            
+            .verb-card {
+                padding: 16px;
+                flex-direction: column;
+                text-align: center;
+                align-items: center;
+            }
+            
+            .verb-info {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .english-verb,
+            .pronunciation,
+            .spanish-translation {
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+            }
+            
+            .pronunciation {
+                margin-bottom: 12px;
+            }
+            
+            .spanish-translation {
+                margin-top: 12px;
+            }
+            
+            .button-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+                gap: 12px;
+                margin-top: 12px;
+            }
+            
+            .play-btn,
+            .translate-btn {
+                width: 55px;
+                height: 55px;
+                border-radius: 10px;
+            }
+            
+            .verb-number {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .controls {
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .play-all-btn {
+                padding: 16px 25px;
+                font-size: 18px;
+            }
+            
+            footer {
+                font-size: 0.8em;
+                padding: 15px 10px;
+            }
+        }
+
+        /* Large Mobile (480px - 767px) */
+        @media (min-width: 480px) and (max-width: 767px) {
+            .verbs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .verb-card {
+                padding: 15px;
+                flex-direction: column;
+                text-align: center;
+                align-items: center;
+            }
+            
+            .verb-info {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .button-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            
+            .play-btn,
+            .translate-btn {
+                width: 50px;
+                height: 50px;
+                border-radius: 10px;
+            }
+        }
+
+        /* Small Mobile (max-width: 479px) */
+        @media (max-width: 479px) {
+            body {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px 5px;
+            }
+            
+            h1 {
+                font-size: 1.6em;
+            }
+            
+            .subtitle {
+                font-size: 0.9em;
+            }
+            
+            .verb-card {
+                padding: 14px;
+            }
+            
+            .english-verb {
+                font-size: 1.2em;
+            }
+            
+            .pronunciation {
+                font-size: 1.15em;
+            }
+            
+            .spanish-translation {
+                font-size: 1em;
+            }
+            
+            .play-btn,
+            .translate-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 16px;
+            }
+            
+            .verb-number {
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
+            }
+            
+            .play-all-btn {
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+        }
+
+        /* Landscape Mobile */
+        @media (max-width: 767px) and (orientation: landscape) {
+            .verbs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .verb-card {
+                padding: 14px;
+                flex-direction: column;
+                text-align: center;
+                align-items: center;
+            }
+            
+            .verb-info {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .button-group {
+                flex-direction: row;
+                width: 100%;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            
+            .play-btn,
+            .translate-btn {
+                width: 48px;
+                height: 48px;
+                border-radius: 10px;
+                font-size: 16px;
+            }
+            
+            .verb-number {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .verb-card:hover {
+                transform: none;
+                box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            }
+            
+            .play-btn:hover,
+            .translate-btn:hover {
+                transform: none;
+            }
+            
+            .play-btn:active,
+            .translate-btn:active,
+            .verb-card:active {
+                transform: scale(0.98);
+            }
+            
+            .play-all-btn:hover {
+                transform: none;
+            }
+            
+            .play-all-btn:active {
+                transform: scale(0.98);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Verb Pronunciation Practice</h1>
+            <p class="subtitle">Tap the play button to hear the pronunciation and the translate button to see the meaning</p>
+        </header>
+
+        <div class="controls">
+            <button class="play-all-btn" id="play-all">▶️ Play All Verbs</button>
+        </div>
+
+        <div class="verbs-grid" id="verbs-container">
+            <!-- Verbs will be dynamically inserted here -->
+        </div>
+
+        <footer>
+            <p>Practice makes perfect! Keep listening and repeating these essential verbs.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Verb data array with pronunciation
+        const verbsData = [
+            { id: 1, verb: "be", pronunciation: "[bi]", translation: "ser / estar" },
+            { id: 2, verb: "have", pronunciation: "[jav]", translation: "tener" },
+            { id: 3, verb: "do", pronunciation: "[du]", translation: "hacer" },
+            { id: 4, verb: "say", pronunciation: "[sei]", translation: "decir" },
+            { id: 5, verb: "go", pronunciation: "[gou]", translation: "ir" },
+            { id: 6, verb: "come", pronunciation: "[kam]", translation: "venir" },
+            { id: 7, verb: "see", pronunciation: "[si]", translation: "ver" },
+            { id: 8, verb: "look", pronunciation: "[luk]", translation: "mirar" },
+            { id: 9, verb: "eat", pronunciation: "[it]", translation: "comer" },
+            { id: 10, verb: "drink", pronunciation: "[drink]", translation: "beber" },
+            { id: 11, verb: "make", pronunciation: "[meik]", translation: "hacer / crear" },
+            { id: 12, verb: "take", pronunciation: "[teik]", translation: "tomar" },
+            { id: 13, verb: "get", pronunciation: "[guet]", translation: "obtener" },
+            { id: 14, verb: "give", pronunciation: "[giv]", translation: "dar" },
+            { id: 15, verb: "like", pronunciation: "[laik]", translation: "gustar" },
+            { id: 16, verb: "want", pronunciation: "[wont]", translation: "querer" },
+            { id: 17, verb: "need", pronunciation: "[nid]", translation: "necesitar" },
+            { id: 18, verb: "work", pronunciation: "[wərk]", translation: "trabajar" },
+            { id: 19, verb: "live", pronunciation: "[liv]", translation: "vivir" },
+            { id: 20, verb: "study", pronunciation: "[stadi]", translation: "estudiar" },
+            { id: 21, verb: "know", pronunciation: "[nou]", translation: "saber / conocer" },
+            { id: 22, verb: "think", pronunciation: "[zink]", translation: "pensar" },
+            { id: 23, verb: "feel", pronunciation: "[fil]", translation: "sentir" },
+            { id: 24, verb: "speak", pronunciation: "[spik]", translation: "hablar" },
+            { id: 25, verb: "talk", pronunciation: "[tok]", translation: "hablar" },
+            { id: 26, verb: "listen", pronunciation: "[lísn]", translation: "escuchar" },
+            { id: 27, verb: "hear", pronunciation: "[jir]", translation: "oír" },
+            { id: 28, verb: "read", pronunciation: "[rid]", translation: "leer" },
+            { id: 29, verb: "write", pronunciation: "[rait]", translation: "escribir" },
+            { id: 30, verb: "buy", pronunciation: "[bai]", translation: "comprar" },
+            { id: 31, verb: "pay", pronunciation: "[pei]", translation: "pagar" },
+            { id: 32, verb: "open", pronunciation: "[óupen]", translation: "abrir" },
+            { id: 33, verb: "close", pronunciation: "[klous]", translation: "cerrar" },
+            { id: 34, verb: "help", pronunciation: "[jelp]", translation: "ayudar" },
+            { id: 35, verb: "play", pronunciation: "[plei]", translation: "jugar / tocar" },
+            { id: 36, verb: "run", pronunciation: "[ran]", translation: "correr" },
+            { id: 37, verb: "walk", pronunciation: "[uók]", translation: "caminar" },
+            { id: 38, verb: "sleep", pronunciation: "[slíp]", translation: "dormir" },
+            { id: 39, verb: "wake up", pronunciation: "[uéik ap]", translation: "despertar" },
+            { id: 40, verb: "start", pronunciation: "[start]", translation: "empezar" },
+            { id: 41, verb: "finish", pronunciation: "[fínish]", translation: "terminar" },
+            { id: 42, verb: "use", pronunciation: "[ius]", translation: "usar" },
+            { id: 43, verb: "find", pronunciation: "[faind]", translation: "encontrar" },
+            { id: 44, verb: "lose", pronunciation: "[luz]", translation: "perder" },
+            { id: 45, verb: "call", pronunciation: "[kol]", translation: "llamar" },
+            { id: 46, verb: "wait", pronunciation: "[ueit]", translation: "esperar" },
+            { id: 47, verb: "try", pronunciation: "[trai]", translation: "intentar" },
+            { id: 48, verb: "love", pronunciation: "[lov]", translation: "amar" },
+            { id: 49, verb: "hate", pronunciation: "[jeit]", translation: "odiar" },
+            { id: 50, verb: "need", pronunciation: "[nid]", translation: "necesitar" }
+        ];
+
+        // ============================================
+        // CONFIGURACIÓN DE LA CARPETA DE AUDIO
+        // ============================================
+        const AUDIO_FOLDER = 'audio/';
+        const AUDIO_EXTENSION = '.mp3';
+        // ============================================
+
+        let currentAudio = null;
+        let isPlaying = false;
+        let playQueue = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateVerbs();
+            setupEventListeners();
+        });
+
+        function populateVerbs() {
+            const container = document.getElementById('verbs-container');
+            container.innerHTML = '';
+            
+            verbsData.forEach(verb => {
+                const audioFilename = `v${verb.id}${AUDIO_EXTENSION}`;
+                const audioPath = `${AUDIO_FOLDER}${audioFilename}`;
+                
+                const card = document.createElement('div');
+                card.className = 'verb-card';
+                card.innerHTML = `
+                    <div class="verb-number">${verb.id}</div>
+                    <div class="verb-info">
+                        <div class="english-verb">${verb.verb}</div>
+                        <div class="pronunciation">${verb.pronunciation}</div>
+                        <div class="spanish-translation" id="translation-${verb.id}">${verb.translation}</div>
+                    </div>
+                    <div style="display: none;">
+                        <audio id="audio-${verb.id}" src="${audioPath}"></audio>
+                    </div>
+                    <div class="button-group">
+                        <button class="play-btn" data-id="${verb.id}" data-verb="${verb.verb}">
+                            ▶️
+                        </button>
+                        <button class="translate-btn" data-id="${verb.id}">
+                            📝
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('play-all').addEventListener('click', playAllVerbs);
+
+            document.querySelectorAll('.play-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const verbId = parseInt(e.currentTarget.getAttribute('data-id'));
+                    playVerb(verbId);
+                });
+            });
+
+            document.querySelectorAll('.translate-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const verbId = parseInt(e.currentTarget.getAttribute('data-id'));
+                    toggleTranslation(verbId, e.currentTarget);
+                });
+            });
+        }
+
+        function toggleTranslation(verbId, button) {
+            const translationElement = document.getElementById(`translation-${verbId}`);
+            
+            if (translationElement.classList.contains('translation-visible')) {
+                // Ocultar traducción
+                translationElement.classList.remove('translation-visible');
+                button.textContent = '📝';
+                button.classList.remove('showing');
+                button.title = 'Show translation';
+            } else {
+                // Mostrar traducción
+                translationElement.classList.add('translation-visible');
+                button.textContent = '❌';
+                button.classList.add('showing');
+                button.title = 'Hide translation';
+            }
+        }
+
+        function playVerb(verbId) {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+            
+            const audioElement = document.getElementById(`audio-${verbId}`);
+            
+            if (!audioElement) {
+                console.error(`Audio not found for verb ID: ${verbId}`);
+                return;
+            }
+            
+            isPlaying = true;
+            currentAudio = audioElement;
+            
+            audioElement.onended = () => {
+                isPlaying = false;
+                currentAudio = null;
+                processQueue();
+            };
+            
+            audioElement.onerror = () => {
+                isPlaying = false;
+                currentAudio = null;
+                processQueue();
+                console.error(`Error loading audio for verb ID: ${verbId}`);
+            };
+            
+            audioElement.play()
+                .catch(error => {
+                    console.error('Error playing audio:', error);
+                    isPlaying = false;
+                    currentAudio = null;
+                });
+        }
+
+        function playAllVerbs() {
+            if (isPlaying) {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+                playQueue = [];
+                return;
+            }
+            
+            playQueue = [...verbsData.map(v => v.id)];
+            processQueue();
+        }
+
+        function processQueue() {
+            if (playQueue.length === 0) {
+                isPlaying = false;
+                return;
+            }
+            
+            const nextId = playQueue.shift();
+            playVerb(nextId);
+        }
+    </script>
+</body>
+</html>
